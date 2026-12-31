@@ -22,7 +22,12 @@ function readJson(file: string): Record<string, unknown> {
 }
 
 const toolContractFiles = readdirSync(contractsDir)
-  .filter((name) => name.endsWith('.json') && !name.includes('sha256'))
+  .filter(
+    (name) =>
+      name.endsWith('.json') &&
+      !name.includes('sha256') &&
+      name !== 'release-matrix.json'
+  )
   .sort();
 for (const name of toolContractFiles) {
   const data = readJson(join(contractsDir, name));
@@ -68,6 +73,29 @@ for (const [name, field] of hashFiles) {
   for (const [key, value] of Object.entries(entries as Record<string, unknown>)) {
     if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
       errors.push(`${name}: invalid sha256 for ${key}`);
+    }
+  }
+}
+
+const releaseMatrixPath = join(contractsDir, 'release-matrix.json');
+if (existsSync(releaseMatrixPath)) {
+  const matrix = readJson(releaseMatrixPath);
+  const repos = matrix['repos'];
+  if (!repos || typeof repos !== 'object' || Array.isArray(repos)) {
+    errors.push('release-matrix.json: missing repos map');
+  } else {
+    for (const [repo, value] of Object.entries(repos as Record<string, unknown>)) {
+      const packages = (value as { packages?: unknown })?.packages;
+      if (!Array.isArray(packages) || packages.length === 0) {
+        errors.push(`release-matrix.json: ${repo} has no packages`);
+        continue;
+      }
+      for (const pkg of packages) {
+        const entry = pkg as Record<string, unknown>;
+        if (typeof entry['name'] !== 'string' || typeof entry['path'] !== 'string' || typeof entry['version'] !== 'string') {
+          errors.push(`release-matrix.json: ${repo} package entry invalid`);
+        }
+      }
     }
   }
 }

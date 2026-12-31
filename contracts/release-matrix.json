@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "repos": {
+    "liri-office-mcp": {
+      "packages": [
+        { "name": "@openliri/office-mcp", "path": "packages/office-mcp/package.json", "version": "0.1.0" },
+        { "name": "@openliri/mail-calendar-mcp", "path": "packages/mail-calendar-mcp/package.json", "version": "0.1.0" }
+      ]
+    },
+    "liri-media-mcp": {
+      "packages": [
+        { "name": "@openliri/media-mcp", "path": "packages/media-mcp/package.json", "version": "0.1.0" }
+      ]
+    },
+    "liri-mcp-http": {
+      "packages": [
+        { "name": "@openliri/mcp-http", "path": "package.json", "version": "0.1.0" }
+      ]
+    },
+    "liri-browser-mcp": {
+      "packages": [
+        { "name": "@openliri/browser-mcp", "path": "packages/browser-mcp/package.json", "version": "0.1.1" }
+      ]
+    },
+    "liri-notebook-mcp": {
+      "packages": [
+        { "name": "@openliri/notebook-mcp", "path": "packages/notebook-mcp/package.json", "version": "0.1.0" }
+      ]
+    },
+    "liri-evals-mcp": {
+      "packages": [
+        { "name": "@openliri/evals-mcp", "path": "packages/evals-mcp/package.json", "version": "0.1.1" }
+      ]
+    },
+    "liri-dsh-plugin": {
+      "packages": [
+        { "name": "@openliri/dsh-plugin", "path": "package.json", "version": "0.1.0" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "server": "browser-mcp",
+  "version": "0.1.0",
+  "tools": ["browser", "browser_vision"]
+}

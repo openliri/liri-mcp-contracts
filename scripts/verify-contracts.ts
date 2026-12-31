@@ -128,6 +128,15 @@ if (kind === 'office') {
       errors.push(`media-mcp ${domain} tools contract mismatch: ${JSON.stringify(actual)}`);
     }
   }
+} else if (kind === 'browser') {
+  const browser = readJson(join(CONTRACTS_DIR, 'browser-mcp.json')) as { tools?: string[] };
+  const mod = (await import(
+    pathToFileURL(join(ROOT, 'packages/browser-mcp/src/server.ts')).href
+  )) as { BROWSER_MCP_TOOL_NAMES?: readonly string[] };
+  const actual = [...(mod.BROWSER_MCP_TOOL_NAMES ?? [])];
+  if (JSON.stringify(actual) !== JSON.stringify(browser.tools ?? [])) {
+    errors.push(rowser-mcp tools contract mismatch: \);
+  }
 } else if (kind === 'mcp-http') {
   const index = join(ROOT, 'src/index.ts');
   const content = existsSync(index) ? readFileSync(index, 'utf8') : '';
@@ -144,3 +153,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 process.stdout.write(`✅ contracts gate passed (${kind})\n`);
+

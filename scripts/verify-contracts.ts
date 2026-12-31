@@ -146,6 +146,15 @@ if (kind === 'office') {
   if (JSON.stringify(actual) !== JSON.stringify(notebook.tools ?? [])) {
     errors.push(`notebook-mcp tools contract mismatch: ${JSON.stringify(actual)}`);
   }
+} else if (kind === 'evals') {
+  const evals = readJson(join(CONTRACTS_DIR, 'evals-mcp.json')) as { tools?: string[] };
+  const mod = (await import(
+    pathToFileURL(join(ROOT, 'packages/evals-mcp/src/server.ts')).href
+  )) as { EVALS_MCP_TOOL_NAMES?: readonly string[] };
+  const actual = [...(mod.EVALS_MCP_TOOL_NAMES ?? [])];
+  if (JSON.stringify(actual) !== JSON.stringify(evals.tools ?? [])) {
+    errors.push(`evals-mcp tools contract mismatch: ${JSON.stringify(actual)}`);
+  }
 } else if (kind === 'mcp-http') {
   const index = join(ROOT, 'src/index.ts');
   const content = existsSync(index) ? readFileSync(index, 'utf8') : '';

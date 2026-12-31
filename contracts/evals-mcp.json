@@ -1,0 +1,10 @@
+{
+  "server": "evals-mcp",
+  "version": "0.1.0",
+  "tools": [
+    "eval_list_suites",
+    "eval_validate_suite",
+    "eval_report",
+    "eval_ablation_plan"
+  ]
+}

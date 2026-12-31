@@ -57,7 +57,9 @@ const sourceDirs = [
 ];
 for (const dir of sourceDirs) {
   for (const file of walkTs(dir)) {
-    const content = readFileSync(file, 'utf8');
+    const content = readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//gu, '')
+      .replace(/\/\/.*$/gmu, '');
     if (/from\s+['"]@modules\//u.test(content) || /import\(\s*['"]@modules\//u.test(content)) {
       errors.push(`Forbidden app-layer import in ${normalize(file)}`);
     }

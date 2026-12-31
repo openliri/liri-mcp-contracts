@@ -97,6 +97,37 @@ if (existsSync(manifestPath)) {
   }
 }
 
+// 2b. shared-* 副本 hash 漂移（与主仓 shared/ 的契约快照比对）
+const sharedManifestPath = join(CONTRACTS_DIR, 'shared-files.sha256.json');
+if (existsSync(sharedManifestPath)) {
+  const sharedManifest = readJson(sharedManifestPath) as {
+    files?: Record<string, string>;
+  };
+  const sharedFiles = sharedManifest.files ?? {};
+  const kinds = [...new Set(Object.keys(sharedFiles).map((key) => key.split('/')[0]))];
+  for (const kind of kinds) {
+    const srcDir = join(ROOT, 'packages', `shared-${kind}`, 'src');
+    if (!existsSync(srcDir)) continue;
+    for (const [key, expected] of Object.entries(sharedFiles)) {
+      if (!key.startsWith(`${kind}/`)) continue;
+      const rel = key.slice(kind.length + 1);
+      const file = join(srcDir, rel);
+      if (!existsSync(file)) {
+        errors.push(`Missing shared file: packages/shared-${kind}/src/${rel}`);
+        continue;
+      }
+      const actual = createHash('sha256')
+        .update(readFileSync(file))
+        .digest('hex');
+      if (actual !== expected) {
+        errors.push(
+          `Shared hash mismatch: packages/shared-${kind}/src/${rel}`
+        );
+      }
+    }
+  }
+}
+
 // 3. 工具契约
 if (kind === 'office') {
   const office = readJson(join(CONTRACTS_DIR, 'office-mcp.json')) as { tools?: string[] };

@@ -95,6 +95,20 @@ if (existsSync(manifestPath)) {
       errors.push(`Unlisted vendored tarball: ${file}`);
     }
   }
+  const canonicalPath = join(CONTRACTS_DIR, 'vendor-bundle.sha256.json');
+  if (existsSync(canonicalPath)) {
+    const canonical = readJson(canonicalPath) as {
+      files?: Record<string, string>;
+    };
+    for (const [name, entry] of Object.entries(manifest.packages ?? {})) {
+      const actual = entry.file ? canonical.files?.[entry.file] : undefined;
+      if (actual && entry.sha256 && actual !== entry.sha256) {
+        errors.push(
+          `Vendor tarball drift vs Liri bundle: ${name} (${entry.file})`
+        );
+      }
+    }
+  }
 }
 
 // 2b. shared-* 副本 hash 漂移（与主仓 shared/ 的契约快照比对）

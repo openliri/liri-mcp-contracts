@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": "release/mcp-deps/manifest.json",
+  "files": {
+    "docs.tgz": "74263e06f8b51de3a90b08430f6539419f81732e21207fc879ff20ebb1a33d34",
+    "infra.tgz": "6cc3c1a5962fe83a9f90ccde508f27cfbe6c2911a180f0da801d31cbda946f52",
+    "kernel.tgz": "c0c9b1c4f41c5caa4bc5bd365d86c2648a95c626357b46b9d74ed787bcecfc16",
+    "knowledge.tgz": "0cc3b49d8b5dbf203a9b168fd2cced578b976c8d89a7246d7ec758edb43eeda3",
+    "mcp.tgz": "3ab9f7a3a31bdcb25058ca18a843a487c0ad0f0026433eaf91c3adf2d887c4d2",
+    "notebook.tgz": "fbc7d8fdb67935e992432f9444aa2ce2f83cec7bd3a5cc6d6dc10846ea2a39e2",
+    "office.tgz": "9a8cf078a36d0e8a252081c1b401a8bb29d780f5395becaef9d3bbb57f1d107a",
+    "office-doc.tgz": "05dcd13b642653180cf97c5d2731ab1ca3f478e8e144874324fc8e72d7774307",
+    "sandbox.tgz": "7424aae52c219ed75d67924f247484b89962feb953373cd41dc9c2b41f3d94ac",
+    "service.tgz": "753121fea123804b088f668a1c5973afbbfec87efe775814cc0d557cb8c8c472",
+    "tool-base.tgz": "622d75414d76db8fc874d905e1902199ba01bfb240377060a2cbb10155fb2de5",
+    "tool-browser.tgz": "3e55232e8f1820ee04ef926182c2e9451c20c5e4bfa3308afc94926fc3eeb2df",
+    "tool-media.tgz": "5dbb4c11c5a7b9ac33d1ea961971f72e53dd1b90fd27687f63da211265631d0d",
+    "tool-office.tgz": "9eb241d083a1ad9e4fa69f88e1a1f6764cd6355af5d4fa414dc3bab34db6f5b6",
+    "tool-runtime.tgz": "6eef35dd7cccc4b96dd343ad3e2ad11a8ba1e1c8d9824b045f0505d7a8c4232d",
+    "tool-web.tgz": "57d3a7026a95d863c0654c2fefa9f489b6963f8ee43ef5618b4d573588d320c0"
+  }
+}

@@ -5,6 +5,7 @@
     "eval_list_suites",
     "eval_validate_suite",
     "eval_report",
-    "eval_ablation_plan"
+    "eval_ablation_plan",
+    "eval_run_suite"
   ]
 }

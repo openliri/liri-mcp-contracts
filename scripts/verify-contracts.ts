@@ -1,0 +1,144 @@
+#!/usr/bin/env bun
+/**
+ * 跨仓库契约与 vendor 完整性门禁。
+ *
+ * 用法（在消费仓库根目录）：bun <contracts>/scripts/verify-contracts.ts --kind office|media|mcp-http
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const SCRIPT_DIR = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1'));
+const CONTRACTS_DIR = resolve(SCRIPT_DIR, '../contracts');
+const ROOT = process.cwd();
+const kindArg = process.argv.indexOf('--kind');
+const kind = kindArg >= 0 ? process.argv[kindArg + 1] : '';
+if (!kind) {
+  process.stderr.write('Missing --kind office|media|mcp-http\n');
+  process.exit(2);
+}
+
+const errors: string[] = [];
+const normalize = (value: string) => value.replace(/\\/gu, '/');
+
+function readJson(path: string): Record<string, unknown> {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+  } catch {
+    errors.push(`Invalid JSON: ${path}`);
+    return {};
+  }
+}
+
+function walkTs(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+      files.push(...walkTs(full));
+    } else if (entry.name.endsWith('.ts')) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+// 1. 禁止 app 层耦合
+const sourceDirs = [
+  ...(existsSync(join(ROOT, 'src')) ? [join(ROOT, 'src')] : []),
+  ...(existsSync(join(ROOT, 'packages'))
+    ? readdirSync(join(ROOT, 'packages'), { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => join(ROOT, 'packages', e.name, 'src'))
+    : []),
+];
+for (const dir of sourceDirs) {
+  for (const file of walkTs(dir)) {
+    const content = readFileSync(file, 'utf8');
+    if (/from\s+['"]@modules\//u.test(content) || /import\(\s*['"]@modules\//u.test(content)) {
+      errors.push(`Forbidden app-layer import in ${normalize(file)}`);
+    }
+  }
+}
+
+// 2. vendor manifest 完整性
+const vendorDir = join(ROOT, 'vendor');
+const manifestPath = join(vendorDir, 'manifest.json');
+if (existsSync(manifestPath)) {
+  const manifest = readJson(manifestPath) as {
+    packages?: Record<string, { file?: string; sha256?: string }>;
+  };
+  const listed = new Set<string>();
+  for (const [name, entry] of Object.entries(manifest.packages ?? {})) {
+    if (!entry.file || !entry.sha256) {
+      errors.push(`Vendor manifest entry invalid: ${name}`);
+      continue;
+    }
+    listed.add(entry.file);
+    const file = join(vendorDir, entry.file);
+    if (!existsSync(file)) {
+      errors.push(`Missing vendored tarball: ${entry.file}`);
+      continue;
+    }
+    const actual = createHash('sha256').update(readFileSync(file)).digest('hex');
+    if (actual !== entry.sha256) {
+      errors.push(`Vendor hash mismatch: ${name} (${entry.file})`);
+    }
+  }
+  for (const file of readdirSync(vendorDir)) {
+    if (file.endsWith('.tgz') && !listed.has(file)) {
+      errors.push(`Unlisted vendored tarball: ${file}`);
+    }
+  }
+}
+
+// 3. 工具契约
+if (kind === 'office') {
+  const office = readJson(join(CONTRACTS_DIR, 'office-mcp.json')) as { tools?: string[] };
+  const mod = (await import(
+    pathToFileURL(join(ROOT, 'packages/office-mcp/src/tools.ts')).href
+  )) as { OFFICE_MCP_TOOL_NAMES?: readonly string[] };
+  const actual = [...(mod.OFFICE_MCP_TOOL_NAMES ?? [])];
+  if (JSON.stringify(actual) !== JSON.stringify(office.tools ?? [])) {
+    errors.push(`office-mcp tools contract mismatch: ${JSON.stringify(actual)}`);
+  }
+  const mail = readJson(join(CONTRACTS_DIR, 'mail-calendar-mcp.json')) as { tools?: string[] };
+  const mailMod = (await import(
+    pathToFileURL(join(ROOT, 'packages/mail-calendar-mcp/src/tools.ts')).href
+  )) as { MAIL_CALENDAR_MCP_TOOL_NAMES?: readonly string[] };
+  const mailActual = [...(mailMod.MAIL_CALENDAR_MCP_TOOL_NAMES ?? [])];
+  if (JSON.stringify(mailActual) !== JSON.stringify(mail.tools ?? [])) {
+    errors.push(`mail-calendar-mcp tools contract mismatch: ${JSON.stringify(mailActual)}`);
+  }
+} else if (kind === 'media') {
+  const media = readJson(join(CONTRACTS_DIR, 'media-mcp.json')) as {
+    domains?: Record<string, string[]>;
+  };
+  const mod = (await import(
+    pathToFileURL(join(ROOT, 'packages/media-mcp/src/tools.ts')).href
+  )) as { getMediaMcpToolDefinitions?: (domain: string) => Array<{ name: string }> };
+  for (const domain of ['image', 'video', 'audio']) {
+    const actual = (mod.getMediaMcpToolDefinitions?.(domain) ?? []).map((t) => t.name);
+    if (JSON.stringify(actual) !== JSON.stringify(media.domains?.[domain] ?? [])) {
+      errors.push(`media-mcp ${domain} tools contract mismatch: ${JSON.stringify(actual)}`);
+    }
+  }
+} else if (kind === 'mcp-http') {
+  const index = join(ROOT, 'src/index.ts');
+  const content = existsSync(index) ? readFileSync(index, 'utf8') : '';
+  for (const token of ['startMcpHttpServer', 'MCP_HTTP_AUTH_TOKEN', '/healthz']) {
+    if (!content.includes(token)) errors.push(`mcp-http missing contract token: ${token}`);
+  }
+} else {
+  errors.push(`Unknown kind: ${kind}`);
+}
+
+if (errors.length > 0) {
+  process.stderr.write(`❌ ${errors.length} contract gate failure(s):\n`);
+  for (const error of errors) process.stderr.write(`  - ${error}\n`);
+  process.exit(1);
+}
+process.stdout.write(`✅ contracts gate passed (${kind})\n`);

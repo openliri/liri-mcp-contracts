@@ -1,0 +1,37 @@
+name: MCP Gate (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: Repository kind (office | media | mcp-http)
+        required: true
+        type: string
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout contracts
+        uses: actions/checkout@v4
+        with:
+          repository: openliri/liri-mcp-contracts
+          ref: main
+          path: .mcp-contracts
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Tests
+        run: bun test
+      - name: Verify contracts and vendor integrity
+        run: bun .mcp-contracts/scripts/verify-contracts.ts --kind ${{ inputs.kind }}
+      - name: stdio smoke
+        if: ${{ inputs.kind != 'mcp-http' }}
+        run: bun run smoke

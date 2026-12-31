@@ -1,0 +1,13 @@
+{
+  "server": "office-mcp",
+  "version": "0.1.0",
+  "tools": [
+    "doc_generate",
+    "office_edit",
+    "pdf",
+    "file_convert",
+    "document_render",
+    "doc_inspect",
+    "media_pdf_extract"
+  ]
+}

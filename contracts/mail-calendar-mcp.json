@@ -1,0 +1,11 @@
+{
+  "server": "mail-calendar-mcp",
+  "version": "0.1.0",
+  "tools": [
+    "mail_send",
+    "calendar_add",
+    "calendar_list",
+    "calendar_update",
+    "calendar_delete"
+  ]
+}

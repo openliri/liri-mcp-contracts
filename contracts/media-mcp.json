@@ -1,0 +1,39 @@
+{
+  "server": "media-mcp",
+  "version": "0.1.0",
+  "domains": {
+    "image": [
+      "image",
+      "image_generate",
+      "image_analysis",
+      "image_svg_generate",
+      "image_display",
+      "media_image_convert",
+      "media_image_resize",
+      "media_image_crop",
+      "media_image_rotate",
+      "media_image_watermark",
+      "media_image_adjust",
+      "media_info",
+      "media_qr_generate",
+      "media_qr_decode"
+    ],
+    "video": [
+      "video",
+      "video_generate",
+      "video_analysis",
+      "video_display",
+      "camera",
+      "media_video_compress",
+      "media_video_extract_audio",
+      "media_video_extract_thumbnail"
+    ],
+    "audio": [
+      "audio_play",
+      "music",
+      "music_generate",
+      "tts",
+      "voice_input"
+    ]
+  }
+}

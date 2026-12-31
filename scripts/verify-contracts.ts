@@ -135,7 +135,7 @@ if (kind === 'office') {
   )) as { BROWSER_MCP_TOOL_NAMES?: readonly string[] };
   const actual = [...(mod.BROWSER_MCP_TOOL_NAMES ?? [])];
   if (JSON.stringify(actual) !== JSON.stringify(browser.tools ?? [])) {
-    errors.push(rowser-mcp tools contract mismatch: \);
+    errors.push(`browser-mcp tools contract mismatch: ${JSON.stringify(actual)}`);
   }
 } else if (kind === 'mcp-http') {
   const index = join(ROOT, 'src/index.ts');

@@ -1,0 +1,10 @@
+{
+  "server": "notebook-mcp",
+  "version": "0.1.0",
+  "tools": [
+    "notebook_read",
+    "notebook_write_cell",
+    "notebook_convert",
+    "notebook_validate"
+  ]
+}
